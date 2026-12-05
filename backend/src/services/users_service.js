@@ -1,4 +1,5 @@
 const UsersModel = require("../models/users");
+const { HashPassword } = require("../utils/password_util");
 
 const UsersService = {
   /**
@@ -23,8 +24,15 @@ const UsersService = {
       throw new Error("Password must be at least 8 characters long");
     }
 
+    // Hash password sebelum disimpan ke database
+    const Hashed = await HashPassword(password);
+
     // Menggunakan UsersModel untuk membuat user baru di database
-    const newUser = await UsersModel.create(userData);
+    const newUser = await UsersModel.create({
+      username,
+      email,
+      password: Hashed,
+    });
     return newUser;
   },
 };

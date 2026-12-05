@@ -12,7 +12,7 @@ const UsersModel = {
     const { username, email, password } = userData;
 
     // Query SQL untuk menyisipkan data user baru ke tabel users
-    const query = `INSERT INTO users (username, email, password) VALUES (?, ?, ?, NOW(), NOW())`;
+    const query = `INSERT INTO users (username, email, password, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW())`;
     const values = [username, email, password];
 
     // Menjalankan query menggunakan pool.query dan mendapatkan hasilnya
