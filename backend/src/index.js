@@ -2,8 +2,21 @@ const express = require("express");
 const pool = require("./config/config_db");
 require("dotenv").config();
 
+const AuthRoute = require("./routes/users_route");
+
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+app.use(express.json());
+
+/**
+ * Route untuk autentikasi dan manajemen user
+ * Menggunakan AuthRoute yang berisi endpoint untuk membuat user baru
+ * Semua request ke path "/auth" akan diteruskan ke AuthRoute
+ *
+ * @returns {void} - Menambahkan route ke aplikasi Express
+ */
+app.use("/auth", AuthRoute);
 
 /**
  * Route untuk menguji koneksi ke database MySQL
