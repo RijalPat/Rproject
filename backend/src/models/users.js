@@ -19,6 +19,32 @@ const UsersModel = {
     const [result] = await pool.query(query, values);
     return { id: result.insertId, username, email, password };
   },
+
+  /**
+   * Mencari data email dari tabel users pada database
+   * @param {*} email - Objek berisi email user
+   * @returns {Promise<Object>} - Objek berisi email user
+   */
+  async findByEmail(email) {
+    const query = `SELECT id_user, email, password FROM users WHERE email = ?`;
+    const value = [email];
+
+    const [result] = await pool.query(query, value);
+    return result[0];
+  },
+
+  /**
+   * Mencari data username dari tabel users pada database
+   * @param {*} username - Objek berisi username
+   * @returns {Promise<Object>} - Objek berisi username
+   */
+  async findByUsername(username) {
+    const query = `SELECT username FROM users WHERE username = ?`;
+    const value = [username];
+
+    const [result] = await pool.query(query, value);
+    return result[0];
+  },
 };
 
 module.exports = UsersModel;

@@ -12,6 +12,19 @@ const HashPassword = async (password) => {
   return hashPassword;
 };
 
+/**
+ * Mengecek password mentah dengan password yang sudah di hash
+ * @param {*} hassPass - Password yang sudah di hash
+ * @param {*} password - Password mentah yang ingin di cek
+ * @returns {Promise<Boolean>} - Data berisi nilai true
+ */
+const CheckPassword = async (password, hashPass) => {
+  const isMatch = await bcrypt.compare(password, hashPass);
+
+  return isMatch;
+};
+
 module.exports = {
   HashPassword,
+  CheckPassword,
 };

@@ -1,4 +1,4 @@
-const UsersService = require("../services/users_service");
+const AuthService = require("../services/auth_service");
 const {
   Token,
   rotateRefreshToken,
@@ -18,7 +18,7 @@ const UsersController = {
   async UserCreate(req, res) {
     try {
       const { username, email, password } = req.body;
-      const result = await UsersService.createUser({
+      const result = await AuthService.createUser({
         username,
         email,
         password,
@@ -49,6 +49,47 @@ const UsersController = {
       return res.status(500).json({
         success: false,
         message: "Terjadi kesalahan saat membuat user",
+        error: String(error.message),
+      });
+    }
+  },
+
+  /**
+   * Controller untuk Login user serta menerbitkan accer token
+   * @param {*} req - Request
+   * @param {*} res - Response
+   * @returns {Promise<void>} - Mengirimkan respon ke client berupa masuk halaman berikutny
+   */
+  async UserLogin(req, res) {
+    try {
+      const { email, password } = req.body;
+      const result = await AuthService.LoginUser({ email, password });
+
+      const access = await Token.signAccessToken(result);
+      const jti = await Token.CreateJti();
+      const refresh = await Token.signRefreshToken(result, jti);
+
+      await saveRefreshToken({
+        payload: result,
+        refresh_token: refresh,
+        jti,
+        ip: req.ip,
+        user_agent: req.headers["user-agent"] || "",
+      });
+
+      Token.setRefreshCookie(res, refresh);
+
+      return res.status(200).json({
+        success: true,
+        message: "User berhasil login",
+        data: access,
+      });
+    } catch (error) {
+      console.error("Error login user: ", String(error));
+
+      return res.status(500).json({
+        success: false,
+        message: "Terjadi kesalahan saat login",
         error: String(error.message),
       });
     }

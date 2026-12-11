@@ -1,5 +1,5 @@
 const UsersModel = require("../models/users");
-const { HashPassword } = require("../utils/password_util");
+const { HashPassword, CheckPassword } = require("../utils/password_util");
 
 const UsersService = {
   /**
@@ -7,7 +7,7 @@ const UsersService = {
    * Memeriksa apakah username, email, dan password telah diisi
    * Memastikan password memiliki panjang minimal 8 karakter
    * Menggunakan UsersModel untuk menyimpan data user ke database
-   * @param {} userData
+   * @param {} userData - Objek berisi username, email, password
    * @returns {Promise<Object>} Objek yang berisi id, username, email, dan password dari user yang baru dibuat
    */
   async createUser(userData) {
@@ -34,6 +34,39 @@ const UsersService = {
       password: Hashed,
     });
     return newUser;
+  },
+
+  /**
+   * Service untuk Login user dengan validasi input
+   * Memeriksa apakah email ada di database
+   * Memastikan email dan password cocok dengan yang ada di database
+   * @param {*} userData - Objek berisi data email dan password
+   * @returns {Promise<Object>} - Objek berisi data id dan email
+   */
+  async LoginUser(userData) {
+    const { email, password } = userData;
+
+    if (!email || !password) {
+      throw new Error("Email atau Password tidak boleh kosong");
+    }
+
+    const user = await UsersModel.findByEmail(email);
+    if (!user) {
+      throw new Error("Email tidak ditemukan");
+    }
+
+    const isMatch = await CheckPassword(password, user.password);
+    if (!isMatch) {
+      throw new Error("Email atau password tidak cocok");
+    }
+
+    const result = {
+      id: user.id_user,
+      username: user.username,
+      email: user.email,
+    };
+
+    return result;
   },
 };
 
