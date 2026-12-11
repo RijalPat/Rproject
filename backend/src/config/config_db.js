@@ -16,6 +16,7 @@ const pool = mysql.createPool({
   user: process.env.DATABASE_USERNAME,
   password: process.env.PASSWORD_DATABASE,
   database: process.env.DATABASE_NAME,
+  allowPublicKeyRetrieval: true,
 });
 
 module.exports = pool;

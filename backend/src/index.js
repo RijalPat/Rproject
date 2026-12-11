@@ -1,12 +1,14 @@
 const express = require("express");
 const pool = require("./config/config_db");
 require("dotenv").config();
+const cookieParser = require("cookie-parser");
 
 const AuthRoute = require("./routes/users_route");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+app.use(cookieParser());
 app.use(express.json());
 
 /**
